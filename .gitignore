@@ -1,0 +1,19 @@
+# Visual Studio and local user settings
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build output
+bin/
+obj/
+
+# Local assistant and imported-chat files (not part of the project)
+.cloud-attachments/
+.freebuff/
+
+# Local environment and logs
+appsettings.*.local.json
+.env
+*.log

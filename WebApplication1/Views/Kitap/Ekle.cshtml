@@ -1,0 +1,33 @@
+﻿@model WebApplication1.Models.Kitap
+
+<h2>Yeni Kitap Ekle</h2>
+
+<form method="post">
+    <div class="mb-3">
+        <label>Kitap Adı</label>
+        <input asp-for="KitapAdi" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label>Sayfa Sayısı</label>
+        <input asp-for="SayfaSayisi" type="number" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label>Mevcut Adet</label>
+        <input asp-for="StokAdedi" type="number" min="0" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label>Kategori</label>
+        <select asp-for="KategoriId" asp-items="ViewBag.Kategoriler" class="form-control"></select>
+    </div>
+
+    <div class="mb-3">
+        <label>Yazar</label>
+        <select asp-for="YazarId" asp-items="ViewBag.Yazarlar" class="form-control"></select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

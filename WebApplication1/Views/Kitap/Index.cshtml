@@ -1,0 +1,110 @@
+﻿@model List<WebApplication1.Models.Kitap>
+
+@{
+    var bekleyenTalepler = (Dictionary<int, int>)ViewBag.BekleyenTalepler;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Kitap Listesi</h2>
+    <div>
+        <span>Hoş geldin, <strong>@ViewBag.AdSoyad</strong> (@ViewBag.Rol)</span>
+        <a asp-controller="Hesap" asp-action="Cikis" class="btn btn-outline-secondary btn-sm ms-2">Çıkış Yap</a>
+    </div>
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
+@if (TempData["Uyari"] != null)
+{
+    <div class="alert alert-warning">@TempData["Uyari"]</div>
+}
+
+@if (ViewBag.Rol == "Yönetici")
+{
+    <div class="mb-3">
+        <a asp-action="Ekle" class="btn btn-success">+ Yeni Kitap Ekle</a>
+        <a asp-controller="Talep" asp-action="Index" class="btn btn-outline-primary">
+            Talepler
+            @if ((int)ViewBag.BekleyenTalepSayisi > 0)
+            {
+                <span class="badge bg-danger">@ViewBag.BekleyenTalepSayisi</span>
+            }
+        </a>
+    </div>
+}
+
+<table class="table table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Kitap Adı</th>
+            <th>Sayfa Sayısı</th>
+            <th>Kategori</th>
+            <th>Yazar</th>
+            <th>Mevcut Adet</th>
+            @if (ViewBag.Rol == "Yönetici")
+            {
+                <th>Adet Güncelle</th>
+                <th>İşlem</th>
+            }
+            else
+            {
+                <th>Talep</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.KitapAdi</td>
+                <td>@item.SayfaSayisi</td>
+                <td>@item.Kategori?.KategoriAdi</td>
+                <td>@item.Yazar?.YazarAdSoyad</td>
+                <td>
+                    <span class="badge @(item.StokAdedi > 0 ? "bg-success" : "bg-secondary")">@item.StokAdedi</span>
+                </td>
+                @if (ViewBag.Rol == "Yönetici")
+                {
+                    <td>
+                        <form asp-action="StokGuncelle" method="post" class="d-flex align-items-center gap-2">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="number" name="stokAdedi" value="@item.StokAdedi" min="0" class="form-control form-control-sm" style="width: 90px;" required />
+                            <button type="submit" class="btn btn-primary btn-sm">Güncelle</button>
+                        </form>
+                    </td>
+                    <td>
+                        <a asp-action="Sil" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Sil</a>
+                    </td>
+                }
+                else
+                {
+                    <td>
+                        @if (bekleyenTalepler.ContainsKey(item.Id))
+                        {
+                            <span class="badge bg-warning text-dark">Talebiniz beklemede</span>
+                            <form asp-controller="Talep" asp-action="Vazgec" method="post" class="d-inline ms-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@bekleyenTalepler[item.Id]" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Vazgeç</button>
+                            </form>
+                        }
+                        else if (item.StokAdedi <= 0)
+                        {
+                            <span class="text-muted">Stokta yok</span>
+                        }
+                        else
+                        {
+                            <form asp-controller="Talep" asp-action="Olustur" method="post" class="d-inline">
+                                <input type="hidden" name="kitapId" value="@item.Id" />
+                                <button type="submit" class="btn btn-primary btn-sm">Talep Et</button>
+                            </form>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

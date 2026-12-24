@@ -1,0 +1,100 @@
+﻿@model IEnumerable<WebApplication1.Models.KitapTalep>
+@using WebApplication1.Models
+
+@{
+    ViewData["Title"] = "Taleplerim";
+    ViewBag.BekleyenBildirimSayisi = 0;
+    var yeniSayi = ViewBag.YeniBildirimSayisi as int? ?? 0;
+    var yeniSonuclar = ViewBag.YeniSonuclar as List<KitapTalep> ?? new List<KitapTalep>();
+}
+
+<h2>Taleplerim</h2>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+@if (TempData["Uyari"] != null)
+{
+    <div class="alert alert-warning">@TempData["Uyari"]</div>
+}
+
+@if (yeniSayi > 0)
+{
+    <div class="alert alert-info">
+        <strong>Yeni Bildirim!</strong> @yeniSayi adet kitap talebiniz sonuçlandı:
+        <ul class="mb-0 mt-1">
+            @foreach (var s in yeniSonuclar)
+            {
+                <li>
+                    <strong>@(s.Kitap?.KitapAdi ?? $"Kitap #{s.KitapId}")</strong> —
+                    @(s.Durum == TalepDurumlari.Onaylandi ? "Onaylandı" : "Reddedildi")
+                    @if (!string.IsNullOrWhiteSpace(s.AdminNotu))
+                    {
+                        <span>(@s.AdminNotu)</span>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+<table class="table table-bordered table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Kitap</th>
+            <th>Talep Tarihi</th>
+            <th>Durum</th>
+            <th>Admin Notu</th>
+            <th>Sonuç Tarihi</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(item.Kitap?.KitapAdi ?? $"Kitap #{item.KitapId}")</td>
+                <td>@item.TalepTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>
+                    @if (item.Durum == TalepDurumlari.Beklemede)
+                    {
+                        <span class="badge bg-warning text-dark">Beklemede</span>
+                    }
+                    else if (item.Durum == TalepDurumlari.Onaylandi)
+                    {
+                        <span class="badge bg-success">Onaylandı</span>
+                    }
+                    else if (item.Durum == TalepDurumlari.Reddedildi)
+                    {
+                        <span class="badge bg-danger">Reddedildi</span>
+                    }
+                    else if (item.Durum == TalepDurumlari.Vazgecildi)
+                    {
+                        <span class="badge bg-secondary">Vazgeçildi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-light text-dark">@item.Durum</span>
+                    }
+                </td>
+                <td>@(string.IsNullOrWhiteSpace(item.AdminNotu) ? "-" : item.AdminNotu)</td>
+                <td>@(item.SonucTarihi.HasValue ? item.SonucTarihi.Value.ToString("dd.MM.yyyy HH:mm") : "-")</td>
+                <td>
+                    @if (item.Durum == TalepDurumlari.Beklemede)
+                    {
+                        <form asp-action="Vazgec" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Vazgeç</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
